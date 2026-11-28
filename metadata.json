@@ -1,0 +1,6 @@
+{
+  "name": "EspritLogik",
+  "description": "Recueil hors ligne de 10 jeux de casse-tête logiques avec progression par niveaux, défis quotidiens, scores locaux et estimation du QI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
