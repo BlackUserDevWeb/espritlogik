@@ -40,6 +40,11 @@ import com.example.ui.components.GameResultDialog
 import com.example.ui.components.NoticeDialog
 import com.example.ui.components.formatSeconds
 import com.example.ui.screens.games.CrosswordBoard
+import com.example.ui.screens.games.Game2048Board
+import com.example.ui.screens.games.MemoryGameBoard
+import com.example.ui.screens.games.WordSearchBoard
+import com.example.ui.screens.games.MatchsticksBoard
+import com.example.ui.screens.games.HanoiBoard
 import com.example.ui.screens.games.HitoriBoard
 import com.example.ui.screens.games.KakuroBoard
 import com.example.ui.screens.games.MinesweeperBoard
@@ -193,6 +198,27 @@ fun GamePlayScreen(
                         onTapCell = viewModel::tapNonogramCell,
                         onToggleCrossMode = viewModel::toggleNonogramCrossMode,
                         onHint = viewModel::useNonogramHint
+                    )
+                    is ActiveBoardState.Game2048 -> Game2048Board(
+                        state = board,
+                        onMove = viewModel::move2048
+                    )
+                    is ActiveBoardState.Memory -> MemoryGameBoard(
+                        state = board,
+                        onTapCard = viewModel::tapMemoryCard
+                    )
+                    is ActiveBoardState.WordSearch -> WordSearchBoard(
+                        state = board,
+                        onSubmitSelection = viewModel::selectWordSearchCells
+                    )
+                    is ActiveBoardState.Matchsticks -> MatchsticksBoard(
+                        state = board,
+                        onEquationChange = viewModel::setMatchstickEquation,
+                        onValidate = viewModel::validateMatchstickPuzzle
+                    )
+                    is ActiveBoardState.Hanoi -> HanoiBoard(
+                        state = board,
+                        onTapPeg = viewModel::tapHanoiPeg
                     )
                 }
             }
