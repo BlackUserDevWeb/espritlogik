@@ -6,6 +6,17 @@ import com.example.data.PuzzleRepository
 import com.example.data.model.GameType
 import com.example.puzzles.CrosswordEngine
 import com.example.puzzles.CrosswordPuzzle
+import com.example.puzzles.Game2048Engine
+import com.example.puzzles.HanoiEngine
+import com.example.puzzles.HanoiState
+import com.example.puzzles.MatchstickPuzzleEngine
+import com.example.puzzles.MatchstickPuzzle
+import com.example.puzzles.MemoryCard
+import com.example.puzzles.MemoryGameEngine
+import com.example.puzzles.MemoryPuzzle
+import com.example.puzzles.Move2048
+import com.example.puzzles.WordSearchEngine
+import com.example.puzzles.WordSearchPuzzle
 import com.example.puzzles.DilemmaEngine
 import com.example.puzzles.HitoriEngine
 import com.example.puzzles.HitoriMark
@@ -34,6 +45,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 
 sealed interface ActiveBoardState {
     data class Sudoku(
@@ -86,10 +98,34 @@ sealed interface ActiveBoardState {
         val showHint: Boolean = false
     ) : ActiveBoardState
 
-    data class Nonogram(
-        val puzzle: NonogramPuzzle,
-        val marks: List<NonogramMark>,
-        val crossMode: Boolean = false
+    data class Nonogram(\n        val puzzle: NonogramPuzzle,\n        val marks: List<NonogramMark>,\n        val crossMode: Boolean = false\n    ) : ActiveBoardState\n
+    data class Game2048(
+        val board: List<Int>,
+        val target: Int,
+        val score: Int = 0
+    ) : ActiveBoardState
+
+    data class Memory(
+        val puzzle: MemoryPuzzle,
+        val firstCardId: Int? = null,
+        val attempts: Int = 0
+    ) : ActiveBoardState
+
+    data class WordSearch(
+        val puzzle: WordSearchPuzzle,
+        val selectedIndices: List<Int> = emptyList(),
+        val foundWords: Set<String> = emptySet()
+    ) : ActiveBoardState
+
+    data class Matchsticks(
+        val puzzle: MatchstickPuzzle,
+        val currentEquation: String,
+        val movesUsed: Int = 0
+    ) : ActiveBoardState
+
+    data class Hanoi(
+        val state: HanoiState,
+        val selectedPeg: Int? = null
     ) : ActiveBoardState
 }
 
@@ -158,12 +194,13 @@ class GamePlayViewModel(
 
     private fun createInitialUiState(replayCount: Int): GameUiState {
         val effectiveSeed = seedOffset + replayCount * 17
+        val contentSeed = if (isDailyChallenge) seedOffset else effectiveSeed
         val board: ActiveBoardState = when (gameType) {
             GameType.SUDOKU -> {
                 val p = SudokuEngine.generate(level, effectiveSeed)
                 ActiveBoardState.Sudoku(puzzle = p, board = p.initialBoard)
             }
-            GameType.TIC_TAC_TOE -> {
+            GameType.MORPION -> {
                 val cfg = TicTacToeEngine.configForLevel(level, effectiveSeed)
                 ActiveBoardState.TicTacToe(config = cfg, board = TicTacToeEngine.initialBoard(cfg))
             }
@@ -171,35 +208,31 @@ class GamePlayViewModel(
                 val cfg = MinesweeperEngine.configForLevel(level)
                 ActiveBoardState.Minesweeper(config = cfg, board = MinesweeperEngine.emptyBoard(cfg))
             }
-            GameType.HITORI -> {
-                val p = HitoriEngine.getPuzzle(level, if (isDailyChallenge) seedOffset else 0)
-                ActiveBoardState.Hitori(puzzle = p, marks = List(p.size * p.size) { HitoriMark.UNMARKED })
-            }
-            GameType.KAKURO -> {
-                val p = KakuroEngine.getPuzzle(level, if (isDailyChallenge) seedOffset else 0)
-                ActiveBoardState.Kakuro(puzzle = p)
-            }
             GameType.CROSSWORD -> {
-                val p = CrosswordEngine.getPuzzle(level, if (isDailyChallenge) seedOffset else 0)
+                val p = CrosswordEngine.getPuzzle(level, contentSeed)
                 val firstEditable = p.grid.indexOfFirst { it != null }.takeIf { it >= 0 }
                 ActiveBoardState.Crossword(puzzle = p, selectedIndex = firstEditable)
             }
-            GameType.MATH_RIDDLES -> {
-                val qs = MathRiddlesEngine.getQuestionsForLevel(level, if (isDailyChallenge) seedOffset else 0)
-                ActiveBoardState.Quiz(questions = qs)
+            GameType.RIDDLES -> {
+                val questions = MathRiddlesEngine.getQuestionsForLevel(level, contentSeed) +
+                    PopularRiddlesEngine.getQuestionsForLevel(level, contentSeed)
+                ActiveBoardState.Quiz(questions = questions)
             }
-            GameType.POPULAR_RIDDLES -> {
-                val qs = PopularRiddlesEngine.getQuestionsForLevel(level, if (isDailyChallenge) seedOffset else 0)
-                ActiveBoardState.Quiz(questions = qs)
+            GameType.GAME_2048 -> ActiveBoardState.Game2048(
+                board = Game2048Engine.initialBoard(level, effectiveSeed),
+                target = Game2048Engine.targetForLevel(level)
+            )
+            GameType.MEMORY -> ActiveBoardState.Memory(
+                puzzle = MemoryGameEngine.create(level, effectiveSeed)
+            )
+            GameType.WORD_SEARCH -> ActiveBoardState.WordSearch(
+                puzzle = WordSearchEngine.create(level, effectiveSeed)
+            )
+            GameType.MATCHSTICKS -> {
+                val puzzle = MatchstickPuzzleEngine.getPuzzle(level)
+                ActiveBoardState.Matchsticks(puzzle = puzzle, currentEquation = puzzle.equation)
             }
-            GameType.DILEMMA_DECISION -> {
-                val qs = DilemmaEngine.getQuestionsForLevel(level, if (isDailyChallenge) seedOffset else 0)
-                ActiveBoardState.Quiz(questions = qs)
-            }
-            GameType.NONOGRAM -> {
-                val p = NonogramEngine.getPuzzle(level, if (isDailyChallenge) seedOffset else 0)
-                ActiveBoardState.Nonogram(puzzle = p, marks = List(p.size * p.size) { NonogramMark.EMPTY })
-            }
+            GameType.HANOI -> ActiveBoardState.Hanoi(state = HanoiEngine.initialState(level))
         }
         return GameUiState(
             gameType = gameType,
@@ -712,6 +745,124 @@ class GamePlayViewModel(
         if (NonogramEngine.isSolved(state.puzzle, updated)) {
             finishGame(won = true, customMessage = "Logimage révélé : ${state.puzzle.titleFr} !")
         }
+    }
+
+
+    // --- 2048 ---
+    fun move2048(direction: Move2048) {
+        val current = _uiState.value
+        if (current.completionResult != null) return
+        val state = current.boardState as? ActiveBoardState.Game2048 ?: return
+        val result = Game2048Engine.move(state.board, direction, seedOffset + current.elapsedSeconds + replayCounter * 97)
+        if (!result.changed) return
+        val updated = state.copy(board = result.board, score = state.score + result.mergedValue)
+        _uiState.update { it.copy(boardState = updated) }
+        when {
+            Game2048Engine.hasWon(result.board, current.level) ->
+                finishGame(won = true, customMessage = "Objectif ${state.target} atteint !")
+            !Game2048Engine.canMove(result.board) ->
+                finishGame(won = false, customMessage = "Plus aucun déplacement possible.")
+        }
+    }
+
+    // --- MEMORY ---
+    fun tapMemoryCard(cardId: Int) {
+        val current = _uiState.value
+        if (current.completionResult != null) return
+        val state = current.boardState as? ActiveBoardState.Memory ?: return
+        val card = state.puzzle.cards.firstOrNull { it.id == cardId } ?: return
+        if (card.isMatched || card.isRevealed) return
+        val firstId = state.firstCardId
+        if (firstId == null) {
+            val cards = state.puzzle.cards.map { if (it.id == cardId) it.copy(isRevealed = true) else it }
+            _uiState.update { it.copy(boardState = state.copy(puzzle = state.puzzle.copy(cards = cards), firstCardId = cardId)) }
+            return
+        }
+        if (firstId == cardId) return
+        val first = state.puzzle.cards.first { it.id == firstId }
+        val matched = first.pairId == card.pairId
+        val cards = state.puzzle.cards.map {
+            if (it.id == firstId || it.id == cardId) it.copy(isRevealed = true, isMatched = matched) else it
+        }
+        val updated = state.copy(puzzle = state.puzzle.copy(cards = cards), firstCardId = null, attempts = state.attempts + 1)
+        _uiState.update { it.copy(boardState = updated) }
+        if (MemoryGameEngine.isSolved(cards)) {
+            finishGame(won = true, customMessage = "Toutes les paires ont été retrouvées !")
+        } else if (!matched) {
+            viewModelScope.launch {
+                delay(850)
+                val latest = _uiState.value.boardState as? ActiveBoardState.Memory ?: return@launch
+                if (latest.firstCardId == null) {
+                    val hidden = MemoryGameEngine.hideUnmatched(latest.puzzle.cards)
+                    _uiState.update { it.copy(boardState = latest.copy(puzzle = latest.puzzle.copy(cards = hidden))) }
+                }
+            }
+        }
+    }
+
+    // --- WORD SEARCH ---
+    fun selectWordSearchCells(indices: List<Int>) {
+        val current = _uiState.value
+        if (current.completionResult != null) return
+        val state = current.boardState as? ActiveBoardState.WordSearch ?: return
+        if (indices.isEmpty() || indices.any { it !in state.puzzle.letters.indices }) return
+        val matchedWord = state.puzzle.words.firstOrNull { word ->
+            word !in state.foundWords && WordSearchEngine.isWordSelected(state.puzzle, word, indices)
+        }
+        val found = if (matchedWord != null) state.foundWords + matchedWord else state.foundWords
+        _uiState.update {
+            it.copy(
+                mistakes = if (matchedWord == null) it.mistakes + 1 else it.mistakes,
+                boardState = state.copy(selectedIndices = indices, foundWords = found),
+                statusBannerFr = if (matchedWord == null) "Ce tracé ne correspond pas à un mot de la liste." else "$matchedWord trouvé !"
+            )
+        }
+        if (found.size == state.puzzle.words.size) {
+            finishGame(won = true, customMessage = "Tous les mots ont été retrouvés !")
+        }
+    }
+
+    // --- MATCHSTICKS ---
+    fun setMatchstickEquation(value: String) {
+        val state = _uiState.value.boardState as? ActiveBoardState.Matchsticks ?: return
+        _uiState.update { it.copy(boardState = state.copy(currentEquation = value)) }
+    }
+
+    fun validateMatchstickPuzzle() {
+        val current = _uiState.value
+        if (current.completionResult != null) return
+        val state = current.boardState as? ActiveBoardState.Matchsticks ?: return
+        val won = state.currentEquation.replace(" ", "") == state.puzzle.solution.replace(" ", "")
+        if (won) {
+            finishGame(won = true, customMessage = "Équation corrigée !")
+        } else {
+            _uiState.update { it.copy(mistakes = it.mistakes + 1, statusBannerFr = "L'équation n'est pas encore correcte.") }
+        }
+    }
+
+    // --- HANOI ---
+    fun tapHanoiPeg(pegIndex: Int) {
+        val current = _uiState.value
+        if (current.completionResult != null) return
+        val state = current.boardState as? ActiveBoardState.Hanoi ?: return
+        val selected = state.selectedPeg
+        if (selected == null) {
+            if (state.state.pegs[pegIndex].isNotEmpty()) {
+                _uiState.update { it.copy(boardState = state.copy(selectedPeg = pegIndex)) }
+            }
+            return
+        }
+        if (selected == pegIndex) {
+            _uiState.update { it.copy(boardState = state.copy(selectedPeg = null)) }
+            return
+        }
+        val moved = HanoiEngine.move(state.state, selected, pegIndex)
+        if (moved == null) {
+            _uiState.update { it.copy(mistakes = it.mistakes + 1, boardState = state.copy(selectedPeg = null), statusBannerFr = "Un grand disque ne peut pas être posé sur un plus petit.") }
+            return
+        }
+        _uiState.update { it.copy(boardState = state.copy(state = moved, selectedPeg = null), statusBannerFr = null) }
+        if (moved.isSolved) finishGame(won = true, customMessage = "Tour déplacée en ${moved.moves} coups.")
     }
 
     // --- FINISH & SCORING ---
