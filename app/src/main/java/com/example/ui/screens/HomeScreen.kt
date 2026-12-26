@@ -200,7 +200,7 @@ fun HomeScreen(
                                 text = if (completedToday == 3) {
                                     "Tous les défis du jour sont complétés !"
                                 } else {
-                                    "Relevez les 3 épreuves du jour pour booster votre QI"
+                                    "Relevez les 3 épreuves du jour pour faire progresser votre indice"
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
