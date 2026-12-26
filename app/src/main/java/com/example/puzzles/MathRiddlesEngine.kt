@@ -285,7 +285,40 @@ object MathRiddlesEngine {
     )
 
     fun getQuestionsForLevel(level: Int, seedOffset: Int = 0): List<QuizQuestion> {
-        val idx = ((level - 1 + seedOffset) % allLevels.size).coerceIn(0, allLevels.lastIndex)
-        return allLevels[idx]
+        val safeLevel = level.coerceIn(1, 30)
+        if (safeLevel <= allLevels.size) {
+            val idx = ((safeLevel - 1 + seedOffset) % allLevels.size).coerceIn(0, allLevels.lastIndex)
+            return allLevels[idx]
+        }
+        val n = safeLevel + (seedOffset.absoluteValue % 4)
+        val next = n + 24
+        val perimeter = 4 * n + 8
+        val totalObjects = 6 * n
+        return listOf(
+            QuizQuestion(
+                "m${safeLevel}_sequence",
+                "Complétez la suite : $n, ${n + 3}, ${n + 8}, ${n + 15}, ?",
+                listOf("${n + 22}", "$next", "${n + 26}", "${n + 28}"),
+                1,
+                "Les écarts augmentent de deux unités à chaque étape.",
+                "Les écarts sont +3, +5, +7 puis +9. Le terme suivant est donc $next."
+            ),
+            QuizQuestion(
+                "m${safeLevel}_perimeter",
+                "Un rectangle mesure $n cm de largeur et ${n + 4} cm de longueur. Quel est son périmètre ?",
+                listOf("${perimeter - 4} cm", "$perimeter cm", "${perimeter + 2} cm", "${perimeter + 4} cm"),
+                1,
+                "Le périmètre est égal à deux fois la somme de la longueur et de la largeur.",
+                "2 × ($n + ${n + 4}) = $perimeter cm."
+            ),
+            QuizQuestion(
+                "m${safeLevel}_objects",
+                "Une boîte contient $n billes rouges, ${2 * n} bleues et ${3 * n} vertes. Combien contient-elle de billes au total ?",
+                listOf("${5 * n}", "$totalObjects", "${7 * n}", "${8 * n}"),
+                1,
+                "Additionnez les trois quantités exprimées en fonction de $n.",
+                "$n + ${2 * n} + ${3 * n} = $totalObjects billes."
+            )
+        )
     }
 }
