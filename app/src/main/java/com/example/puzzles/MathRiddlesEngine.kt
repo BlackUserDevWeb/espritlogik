@@ -1,5 +1,7 @@
 package com.example.puzzles
 
+import kotlin.math.absoluteValue
+
 data class QuizQuestion(
     val id: String,
     val promptFr: String,
