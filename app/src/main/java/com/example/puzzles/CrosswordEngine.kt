@@ -142,8 +142,41 @@ object CrosswordEngine {
     )
 
     fun getPuzzle(level: Int, seedOffset: Int = 0): CrosswordPuzzle {
-        val idx = ((level - 1 + seedOffset) % puzzles.size).coerceIn(0, puzzles.lastIndex)
-        return puzzles[idx].copy(level = level)
+        val safeLevel = level.coerceIn(1, 30)
+        val idx = ((safeLevel - 1 + seedOffset) % puzzles.size).coerceIn(0, puzzles.lastIndex)
+        var puzzle = puzzles[idx]
+        repeat((safeLevel - 1) / 10) {
+            puzzle = rotateClockwise(puzzle)
+        }
+        return puzzle.copy(level = safeLevel)
+    }
+
+    private fun rotateClockwise(puzzle: CrosswordPuzzle): CrosswordPuzzle {
+        val size = puzzle.size
+        val rotated = MutableList<Char?>(size * size) { null }
+        for (row in 0 until size) {
+            for (col in 0 until size) {
+                rotated[col * size + (size - 1 - row)] = puzzle.grid[row * size + col]
+            }
+        }
+        val clues = puzzle.clues.map { clue ->
+            val length = clue.answer.length
+            if (clue.isHorizontal) {
+                clue.copy(
+                    isHorizontal = false,
+                    row = clue.col,
+                    col = size - 1 - clue.row
+                )
+            } else {
+                clue.copy(
+                    isHorizontal = true,
+                    row = clue.col,
+                    col = size - 1 - (clue.row + length - 1),
+                    answer = clue.answer.reversed()
+                )
+            }
+        }
+        return CrosswordPuzzle(puzzle.level, size, rotated, clues)
     }
 
     fun isSolved(puzzle: CrosswordPuzzle, entries: Map<Int, Char>): Boolean {
