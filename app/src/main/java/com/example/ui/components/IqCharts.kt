@@ -52,7 +52,7 @@ fun IqGaugeCard(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "Estimation Cognitive (QI)",
+                text = "Indice de progression cognitive",
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -136,7 +136,7 @@ fun IqGaugeCard(
             }
 
             Text(
-                text = "Estimation ludique calculée localement d'après votre âge, votre précision, la difficulté des niveaux et vos 4 piliers cognitifs.",
+                text = "Indicateur ludique calculé localement à partir de vos résultats, de la difficulté des niveaux et de vos quatre domaines de jeu. Il ne mesure pas le QI réel.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -201,7 +201,7 @@ fun CognitivePillarsCard(
             if (iqHistory.size >= 2) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Évolution récente du QI",
+                    text = "Évolution de l'indice",
                     style = MaterialTheme.typography.titleMedium
                 )
                 Canvas(
