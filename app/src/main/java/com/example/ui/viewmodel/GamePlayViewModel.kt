@@ -799,9 +799,11 @@ class GamePlayViewModel(
             viewModelScope.launch {
                 delay(850)
                 val latest = _uiState.value.boardState as? ActiveBoardState.Memory ?: return@launch
-                if (latest.firstCardId == null) {
+                if (latest.firstCardId == null && latest.isResolving) {
                     val hidden = MemoryGameEngine.hideUnmatched(latest.puzzle.cards)
-                    _uiState.update { it.copy(boardState = latest.copy(puzzle = latest.puzzle.copy(cards = hidden))) }
+                    _uiState.update {
+                        it.copy(boardState = latest.copy(puzzle = latest.puzzle.copy(cards = hidden), isResolving = false))
+                    }
                 }
             }
         }
