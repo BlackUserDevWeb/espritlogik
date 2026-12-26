@@ -67,8 +67,9 @@ class PuzzleEnginesTest {
 
     @Test
     fun `crossword progression exposes thirty numbered levels with matching clues`() {
-        for (level in 1..10) {
+        for (level in 1..30) {
             val puzzle = CrosswordEngine.getPuzzle(level)
+            assertEquals(level, puzzle.level)
             val entries = mutableMapOf<Int, Char>()
             puzzle.grid.forEachIndexed { idx, ch ->
                 if (ch != null) entries[idx] = ch
