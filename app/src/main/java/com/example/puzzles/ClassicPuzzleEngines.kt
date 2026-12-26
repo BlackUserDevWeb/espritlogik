@@ -179,16 +179,40 @@ data class MatchstickPuzzle(
 
 object MatchstickPuzzleEngine {
     private val puzzles = listOf(
-        MatchstickPuzzle(1, "6 - 4 = 4", "6 - 2 = 4", 1, "Déplacez une allumette pour transformer le 4 de gauche."),
-        MatchstickPuzzle(2, "9 + 3 = 5", "9 - 3 = 6", 2, "Modifiez le signe et le résultat."),
-        MatchstickPuzzle(3, "8 - 3 = 3", "8 - 5 = 3", 1, "Un seul chiffre doit changer."),
-        MatchstickPuzzle(4, "5 + 5 = 9", "5 + 4 = 9", 1, "Réduisez le deuxième terme d'une unité.")
+        MatchstickPuzzle(1, "6 - 4 = 4", "6 - 2 = 4", 1, "Un seul chiffre doit être modifié."),
+        MatchstickPuzzle(2, "9 + 3 = 5", "9 - 3 = 6", 2, "Le signe et le résultat doivent changer."),
+        MatchstickPuzzle(3, "8 - 3 = 3", "8 - 5 = 3", 1, "Corrigez le chiffre du milieu."),
+        MatchstickPuzzle(4, "5 + 5 = 9", "5 + 4 = 9", 1, "Le deuxième terme est trop grand."),
+        MatchstickPuzzle(5, "7 + 2 = 8", "7 + 1 = 8", 1, "Ajustez le deuxième terme."),
+        MatchstickPuzzle(6, "9 - 6 = 1", "9 - 8 = 1", 1, "La différence doit rester égale à 1."),
+        MatchstickPuzzle(7, "3 + 4 = 9", "3 + 6 = 9", 1, "Corrigez le deuxième terme."),
+        MatchstickPuzzle(8, "8 + 1 = 6", "5 + 1 = 6", 1, "Réduisez le premier terme."),
+        MatchstickPuzzle(9, "9 - 2 = 8", "9 - 1 = 8", 1, "Le chiffre soustrait doit être ajusté."),
+        MatchstickPuzzle(10, "4 + 3 = 8", "5 + 3 = 8", 1, "Modifiez le premier chiffre."),
+        MatchstickPuzzle(11, "6 + 2 = 7", "6 + 1 = 7", 1, "Corrigez le deuxième terme."),
+        MatchstickPuzzle(12, "7 - 4 = 1", "7 - 6 = 1", 1, "La soustraction doit donner 1."),
+        MatchstickPuzzle(13, "2 + 6 = 9", "3 + 6 = 9", 1, "Ajustez le premier terme."),
+        MatchstickPuzzle(14, "8 - 2 = 7", "8 - 1 = 7", 1, "Corrigez le chiffre soustrait."),
+        MatchstickPuzzle(15, "4 + 4 = 7", "3 + 4 = 7", 1, "Le premier terme doit être diminué."),
+        MatchstickPuzzle(16, "9 - 5 = 5", "9 - 4 = 5", 1, "Modifiez le chiffre du milieu."),
+        MatchstickPuzzle(17, "3 + 5 = 7", "2 + 5 = 7", 1, "Corrigez le premier terme."),
+        MatchstickPuzzle(18, "6 - 1 = 4", "5 - 1 = 4", 1, "Le premier chiffre doit être ajusté."),
+        MatchstickPuzzle(19, "2 + 7 = 8", "1 + 7 = 8", 1, "Modifiez le premier terme."),
+        MatchstickPuzzle(20, "8 - 6 = 3", "8 - 5 = 3", 1, "Corrigez le chiffre soustrait."),
+        MatchstickPuzzle(21, "4 + 2 = 5", "3 + 2 = 5", 1, "Réduisez le premier terme."),
+        MatchstickPuzzle(22, "7 + 1 = 9", "8 + 1 = 9", 1, "Augmentez le premier terme."),
+        MatchstickPuzzle(23, "9 - 7 = 1", "9 - 8 = 1", 1, "La différence doit rester égale à 1."),
+        MatchstickPuzzle(24, "5 + 3 = 7", "4 + 3 = 7", 1, "Corrigez le premier terme."),
+        MatchstickPuzzle(25, "6 + 4 = 11", "7 + 4 = 11", 1, "Augmentez le premier terme."),
+        MatchstickPuzzle(26, "12 - 5 = 6", "12 - 6 = 6", 1, "Le résultat doit être exact."),
+        MatchstickPuzzle(27, "8 + 4 = 13", "9 + 4 = 13", 1, "Modifiez le premier terme."),
+        MatchstickPuzzle(28, "15 - 8 = 6", "15 - 9 = 6", 1, "Ajustez le terme soustrait."),
+        MatchstickPuzzle(29, "11 + 2 = 12", "10 + 2 = 12", 1, "Corrigez le premier terme."),
+        MatchstickPuzzle(30, "14 - 6 = 7", "14 - 7 = 7", 1, "Le terme soustrait doit être égal à 7.")
     )
 
-    fun getPuzzle(level: Int): MatchstickPuzzle {
-        val base = puzzles[(level - 1) % puzzles.size]
-        return base.copy(level = level)
-    }
+    fun getPuzzle(level: Int): MatchstickPuzzle =
+        puzzles[(level - 1).coerceIn(0, puzzles.lastIndex)].copy(level = level)
 }
 
 data class HanoiState(val pegs: List<List<Int>>, val moves: Int, val diskCount: Int) {
