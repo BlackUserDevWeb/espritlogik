@@ -32,7 +32,7 @@ class ClassicPuzzleEnginesTest {
     fun `2048 target increases with level and terminal state is detected`() {
         assertTrue(Game2048Engine.targetForLevel(30) > Game2048Engine.targetForLevel(1))
         assertTrue(Game2048Engine.hasWon(listOf(128) + List(15) { 0 }, 1))
-        assertFalse(Game2048Engine.canMove(List(16) { 2 }.toMutableList().also { it[0] = 4 }))
+        assertFalse(Game2048Engine.canMove(listOf(2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536)))
     }
 
     @Test
@@ -82,7 +82,7 @@ class ClassicPuzzleEnginesTest {
             assertEquals(HanoiEngine.diskCountForLevel(level), state.diskCount)
             assertEquals((1 shl state.diskCount) - 1, HanoiEngine.minimumMoves(level))
             assertFalse(state.isSolved)
-            assertEquals(null, HanoiEngine.move(state, 0, 2)?.takeIf { false })
+            val afterSmallest = HanoiEngine.move(state, 0, 2)!!\n            assertEquals(null, HanoiEngine.move(afterSmallest, 0, 2))
         }
         val start = HanoiEngine.initialState(1)
         val firstMove = HanoiEngine.move(start, 0, 2)
