@@ -107,13 +107,15 @@ sealed interface ActiveBoardState {
     data class Game2048(
         val board: List<Int>,
         val target: Int,
-        val score: Int = 0
+        val score: Int = 0,
+        val moveCount: Int = 0
     ) : ActiveBoardState
 
     data class Memory(
         val puzzle: MemoryPuzzle,
         val firstCardId: Int? = null,
-        val attempts: Int = 0
+        val attempts: Int = 0,
+        val isResolving: Boolean = false
     ) : ActiveBoardState
 
     data class WordSearch(
@@ -758,9 +760,9 @@ class GamePlayViewModel(
         val current = _uiState.value
         if (current.completionResult != null) return
         val state = current.boardState as? ActiveBoardState.Game2048 ?: return
-        val result = Game2048Engine.move(state.board, direction, seedOffset + current.elapsedSeconds + replayCounter * 97)
+        val result = Game2048Engine.move(state.board, direction, seedOffset + state.moveCount + replayCounter * 97)
         if (!result.changed) return
-        val updated = state.copy(board = result.board, score = state.score + result.mergedValue)
+        val updated = state.copy(board = result.board, score = state.score + result.mergedValue, moveCount = state.moveCount + 1)
         _uiState.update { it.copy(boardState = updated) }
         when {
             Game2048Engine.hasWon(result.board, current.level) ->
@@ -776,7 +778,7 @@ class GamePlayViewModel(
         if (current.completionResult != null) return
         val state = current.boardState as? ActiveBoardState.Memory ?: return
         val card = state.puzzle.cards.firstOrNull { it.id == cardId } ?: return
-        if (card.isMatched || card.isRevealed) return
+        if (state.isResolving || card.isMatched || card.isRevealed) return
         val firstId = state.firstCardId
         if (firstId == null) {
             val cards = state.puzzle.cards.map { if (it.id == cardId) it.copy(isRevealed = true) else it }
@@ -789,7 +791,7 @@ class GamePlayViewModel(
         val cards = state.puzzle.cards.map {
             if (it.id == firstId || it.id == cardId) it.copy(isRevealed = true, isMatched = matched) else it
         }
-        val updated = state.copy(puzzle = state.puzzle.copy(cards = cards), firstCardId = null, attempts = state.attempts + 1)
+        val updated = state.copy(puzzle = state.puzzle.copy(cards = cards), firstCardId = null, attempts = state.attempts + 1, isResolving = !matched)
         _uiState.update { it.copy(boardState = updated) }
         if (MemoryGameEngine.isSolved(cards)) {
             finishGame(won = true, customMessage = "Toutes les paires ont été retrouvées !")
