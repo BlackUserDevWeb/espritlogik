@@ -3,6 +3,7 @@ package com.example.ui.screens.games
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,9 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.weight
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -70,22 +68,22 @@ fun Game2048Board(
 fun MemoryGameBoard(state: ActiveBoardState.Memory, onTapCard: (Int) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Paires trouvées : ${state.puzzle.cards.count { it.isMatched } / 2} / ${state.puzzle.pairsCount}", style = MaterialTheme.typography.titleMedium)
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(4),
-            modifier = Modifier.fillMaxWidth(),
-            userScrollEnabled = false,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            itemsIndexed(state.puzzle.cards, key = { _, card -> card.id }) { _, card ->
-                Surface(
-                    modifier = Modifier.size(70.dp).clickable(enabled = !card.isMatched && !card.isRevealed) { onTapCard(card.id) },
-                    shape = RoundedCornerShape(10.dp),
-                    color = if (card.isRevealed || card.isMatched) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(if (card.isRevealed || card.isMatched) (card.pairId + 1).toString() else "?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            state.puzzle.cards.chunked(4).forEach { rowCards ->
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    rowCards.forEach { card ->
+                        Surface(
+                            modifier = Modifier.weight(1f).aspectRatio(1f)
+                                .clickable(enabled = !card.isMatched && !card.isRevealed) { onTapCard(card.id) },
+                            shape = RoundedCornerShape(10.dp),
+                            color = if (card.isRevealed || card.isMatched) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(if (card.isRevealed || card.isMatched) (card.pairId + 1).toString() else "?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                            }
+                        }
                     }
+                    repeat(4 - rowCards.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
@@ -101,24 +99,23 @@ fun WordSearchBoard(
     val selection = remember(state.puzzle) { mutableStateListOf<Int>() }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("Mots trouvés : ${state.foundWords.size} / ${state.puzzle.words.size}", style = MaterialTheme.typography.titleMedium)
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(state.puzzle.size),
-            modifier = Modifier.fillMaxWidth(),
-            userScrollEnabled = false,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            itemsIndexed(state.puzzle.letters) { index, letter ->
-                val selected = index in selection
-                Surface(
-                    modifier = Modifier.size(30.dp).clickable {
-                        if (selected) selection.remove(index) else selection.add(index)
-                    },
-                    color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                    shape = RoundedCornerShape(4.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(letter.toString(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            state.puzzle.letters.chunked(state.puzzle.size).forEachIndexed { rowIndex, letters ->
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    letters.forEachIndexed { colIndex, letter ->
+                        val index = rowIndex * state.puzzle.size + colIndex
+                        val selected = index in selection
+                        Surface(
+                            modifier = Modifier.weight(1f).aspectRatio(1f).clickable {
+                                if (selected) selection.remove(index) else selection.add(index)
+                            },
+                            color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                            shape = RoundedCornerShape(4.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(letter.toString(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            }
+                        }
                     }
                 }
             }
