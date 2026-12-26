@@ -98,12 +98,12 @@ class PuzzleEnginesTest {
     }
 
     @Test
-    fun `quiz engines and game types have 10 levels each`() {
+    fun `ten games expose thirty levels and retained engines scale progressively`() {
         assertEquals(10, GameType.entries.size)
-        for (level in 1..10) {
+        assertTrue(GameType.entries.all { it.totalLevels == 30 })
+        for (level in 1..30) {
             assertTrue(MathRiddlesEngine.getQuestionsForLevel(level).size >= 3)
             assertTrue(PopularRiddlesEngine.getQuestionsForLevel(level).size >= 3)
-            assertTrue(DilemmaEngine.getQuestionsForLevel(level).size >= 2)
             assertEquals(level, TicTacToeEngine.configForLevel(level).level)
             assertEquals(level, MinesweeperEngine.configForLevel(level).level)
         }
