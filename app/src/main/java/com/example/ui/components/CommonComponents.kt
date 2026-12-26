@@ -166,7 +166,7 @@ fun NoticeDialog(
                     }
                 }
                 NoticeSection(title = "Commandes", body = notice.controlsFr)
-                NoticeSection(title = "Score & QI", body = notice.scoringFr)
+                NoticeSection(title = "Score & progression", body = notice.scoringFr)
             }
         },
         confirmButton = {
@@ -256,7 +256,7 @@ fun GameResultDialog(
                     ) {
                         ResultStat(label = "Score", value = "+${result.score}")
                         ResultStat(label = "Temps", value = formatSeconds(result.timeSeconds))
-                        ResultStat(label = "QI estimé", value = "${result.newEstimatedIq}")
+                        ResultStat(label = "Indice de progression", value = "${result.newEstimatedIq}")
                     }
                 }
             }
@@ -336,7 +336,7 @@ fun IqBadgeChip(
                 modifier = Modifier.size(16.dp)
             )
             Text(
-                text = "QI ~$iq",
+                text = "Indice ~$iq",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 fontWeight = FontWeight.Bold
