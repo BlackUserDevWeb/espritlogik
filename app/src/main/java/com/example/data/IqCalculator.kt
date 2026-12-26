@@ -65,7 +65,7 @@ object IqCalculator {
                     pillarCompleted.map { it.stars }.average() / 3.0
                 } else 0.5
                 val avgLevelDifficulty = if (pillarCompleted.isNotEmpty()) {
-                    pillarCompleted.map { it.level }.average() / 10.0
+                    pillarCompleted.map { it.level }.average() / 30.0
                 } else 0.1
                 val accuracyFactor = if (pillarHistory.isNotEmpty()) {
                     val avgPenalty = pillarHistory.map { (it.mistakes * 0.08 + it.hintsUsed * 0.10) }.average()
@@ -87,7 +87,7 @@ object IqCalculator {
             playedCount < 4 -> "Estimation initiale"
             playedCount < 10 -> "Calibrage en cours"
             playedCount < 20 -> "Fiabilité bonne"
-            else -> "Haute précision"
+            else -> "Historique étoffé"
         }
 
         // Baseline IQ = 100 when no games played, scales cleanly between 82 and 152
@@ -102,7 +102,7 @@ object IqCalculator {
             val avgHints = historyList.map { it.hintsUsed }.average()
             val efficiencyBonus = ((3.0 - avgMistakes) * 2.2 - avgHints * 1.5).coerceIn(-8.0, 8.0)
             val difficultyBonus = if (completedLevels.isNotEmpty()) {
-                (completedLevels.maxOf { it.level } - 1) * 1.1
+                (completedLevels.maxOf { it.level } - 1) * 0.35
             } else 0.0
             val streakBonus = (dailyStreak * 0.8).coerceAtMost(6.0)
 

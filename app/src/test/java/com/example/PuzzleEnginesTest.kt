@@ -26,9 +26,10 @@ import org.junit.Test
 class PuzzleEnginesTest {
 
     @Test
-    fun `all 10 sudoku levels generate valid complete solutions and solvable boards`() {
-        for (level in 1..10) {
+    fun `all 30 sudoku levels generate valid complete solutions and solvable boards`() {
+        for (level in 1..30) {
             val puzzle = SudokuEngine.generate(level)
+            assertEquals(level, puzzle.level)
             assertEquals(81, puzzle.initialBoard.size)
             assertEquals(81, puzzle.solution.size)
             assertTrue("Level $level solution must be valid", SudokuEngine.isSolved(puzzle.solution))
@@ -37,7 +38,7 @@ class PuzzleEnginesTest {
     }
 
     @Test
-    fun `all 10 hitori puzzles are valid and unshaded initially fails`() {
+    fun `legacy hitori fixtures remain internally valid`() {
         for (level in 1..10) {
             val puzzle = HitoriEngine.getPuzzle(level)
             val emptyMarks = List(puzzle.size * puzzle.size) { HitoriMark.UNMARKED }
@@ -51,7 +52,7 @@ class PuzzleEnginesTest {
     }
 
     @Test
-    fun `all 10 kakuro puzzles solve cleanly with solution digits`() {
+    fun `legacy kakuro fixtures solve cleanly with solution digits`() {
         for (level in 1..10) {
             val puzzle = KakuroEngine.getPuzzle(level)
             val solutionMap = mutableMapOf<Int, Int>()
@@ -66,9 +67,10 @@ class PuzzleEnginesTest {
     }
 
     @Test
-    fun `all 10 crossword grids have matching clues and valid intersections`() {
-        for (level in 1..10) {
+    fun `crossword progression exposes thirty numbered levels with matching clues`() {
+        for (level in 1..30) {
             val puzzle = CrosswordEngine.getPuzzle(level)
+            assertEquals(level, puzzle.level)
             val entries = mutableMapOf<Int, Char>()
             puzzle.grid.forEachIndexed { idx, ch ->
                 if (ch != null) entries[idx] = ch
@@ -89,7 +91,7 @@ class PuzzleEnginesTest {
     }
 
     @Test
-    fun `all 10 nonogram puzzles solve with their target solution`() {
+    fun `legacy nonogram fixtures solve with their target solution`() {
         for (level in 1..10) {
             val puzzle = NonogramEngine.getPuzzle(level)
             val marks = puzzle.solution.map { if (it) NonogramMark.FILLED else NonogramMark.CROSSED }
@@ -98,15 +100,19 @@ class PuzzleEnginesTest {
     }
 
     @Test
-    fun `quiz engines and game types have 10 levels each`() {
+    fun `ten games expose thirty levels and retained engines scale progressively`() {
         assertEquals(10, GameType.entries.size)
-        for (level in 1..10) {
+        assertTrue(GameType.entries.all { it.totalLevels == 30 })
+        for (level in 1..30) {
             assertTrue(MathRiddlesEngine.getQuestionsForLevel(level).size >= 3)
             assertTrue(PopularRiddlesEngine.getQuestionsForLevel(level).size >= 3)
-            assertTrue(DilemmaEngine.getQuestionsForLevel(level).size >= 2)
             assertEquals(level, TicTacToeEngine.configForLevel(level).level)
             assertEquals(level, MinesweeperEngine.configForLevel(level).level)
         }
+        val extraMathIds = (11..30).flatMap { MathRiddlesEngine.getQuestionsForLevel(it).map { question -> question.id } }
+        val extraPopularIds = (11..30).flatMap { PopularRiddlesEngine.getQuestionsForLevel(it).map { question -> question.id } }
+        assertEquals(60, extraMathIds.distinct().size)
+        assertEquals(60, extraPopularIds.distinct().size)
     }
 
     @Test
@@ -117,9 +123,10 @@ class PuzzleEnginesTest {
 
         val progress = listOf(
             LevelProgressEntity("sudoku_1", GameType.SUDOKU.id, 1, true, 600, 3, 95, 1),
-            LevelProgressEntity("kakuro_1", GameType.KAKURO.id, 1, true, 550, 3, 80, 1),
-            LevelProgressEntity("dilemma_decision_1", GameType.DILEMMA_DECISION.id, 1, true, 520, 3, 60, 1),
-            LevelProgressEntity("crossword_1", GameType.CROSSWORD.id, 1, true, 580, 3, 75, 1)
+            LevelProgressEntity("kakuro_1", GameType.MEMORY.id, 1, true, 550, 3, 80, 1),
+            LevelProgressEntity("dilemma_decision_1", GameType.HANOI.id, 1, true, 520, 3, 60, 1),
+            LevelProgressEntity("crossword_1", GameType.CROSSWORD.id, 1, true, 580, 3, 75, 1),
+            LevelProgressEntity("2048_1", GameType.GAME_2048.id, 1, true, 530, 3, 85, 1)
         )
         val history = progress.map {
             ScoreHistoryEntity(

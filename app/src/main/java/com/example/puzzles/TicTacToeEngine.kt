@@ -15,23 +15,29 @@ data class TicTacToeConfig(
 object TicTacToeEngine {
 
     fun configForLevel(level: Int, seedOffset: Int = 0): TicTacToeConfig {
-        val l = level.coerceIn(1, 10)
-        return when (l) {
-            1 -> TicTacToeConfig(l, 3, 3, emptySet(), aiSkill = 1)
-            2 -> TicTacToeConfig(l, 3, 3, emptySet(), aiSkill = 2)
-            3 -> TicTacToeConfig(l, 3, 3, emptySet(), aiSkill = 3)
-            4 -> TicTacToeConfig(l, 4, 3, setOf(5, 10), aiSkill = 2)
-            5 -> TicTacToeConfig(l, 4, 4, emptySet(), aiSkill = 2)
-            6 -> TicTacToeConfig(l, 4, 4, setOf(0, 15), aiSkill = 3)
-            7 -> TicTacToeConfig(l, 5, 4, setOf(12), aiSkill = 2)
-            8 -> TicTacToeConfig(l, 5, 4, setOf(6, 18), aiSkill = 3)
-            9 -> TicTacToeConfig(l, 5, 4, setOf(2, 12, 22), aiSkill = 3)
-            else -> {
-                val rng = Random(l * 911 + seedOffset * 131)
-                val candidates = listOf(1, 3, 6, 8, 12, 16, 18, 21, 23).shuffled(rng).take(3).toSet()
-                TicTacToeConfig(l, 5, 4, candidates, aiSkill = 3)
-            }
+        val l = level.coerceIn(1, 30)
+        val gridSize = when (l) {
+            in 1..10 -> 3
+            in 11..20 -> 4
+            else -> 5
         }
+        val winLength = if (gridSize == 3) 3 else 4
+        val aiSkill = when (l) {
+            in 1..3 -> 1
+            in 4..8 -> 2
+            else -> 3
+        }
+        val blockedCount = when (l) {
+            in 1..10 -> 0
+            in 11..20 -> ((l - 10) / 5).coerceIn(0, 2)
+            else -> (1 + (l - 21) / 4).coerceIn(1, 3)
+        }
+        val blocked = (0 until gridSize * gridSize)
+            .filter { it != (gridSize * gridSize) / 2 }
+            .shuffled(Random(l * 911 + seedOffset * 131))
+            .take(blockedCount)
+            .toSet()
+        return TicTacToeConfig(l, gridSize, winLength, blocked, aiSkill)
     }
 
     fun initialBoard(config: TicTacToeConfig): List<TttCell> {

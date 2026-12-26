@@ -19,18 +19,10 @@ data class MinesweeperConfig(
 object MinesweeperEngine {
 
     fun configForLevel(level: Int): MinesweeperConfig {
-        return when (level.coerceIn(1, 10)) {
-            1 -> MinesweeperConfig(1, 6, 5)
-            2 -> MinesweeperConfig(2, 6, 7)
-            3 -> MinesweeperConfig(3, 7, 9)
-            4 -> MinesweeperConfig(4, 7, 11)
-            5 -> MinesweeperConfig(5, 8, 12)
-            6 -> MinesweeperConfig(6, 8, 15)
-            7 -> MinesweeperConfig(7, 9, 16)
-            8 -> MinesweeperConfig(8, 9, 19)
-            9 -> MinesweeperConfig(9, 10, 20)
-            else -> MinesweeperConfig(10, 10, 24)
-        }
+        val l = level.coerceIn(1, 30)
+        val size = (6 + (l - 1) / 6).coerceAtMost(10)
+        val mineCount = (5 + (l - 1) * 0.62).toInt().coerceAtMost(size * size - 10)
+        return MinesweeperConfig(l, size, mineCount)
     }
 
     fun emptyBoard(config: MinesweeperConfig): List<MinesweeperCell> =

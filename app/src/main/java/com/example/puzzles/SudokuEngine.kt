@@ -24,7 +24,8 @@ object SudokuEngine {
     )
 
     fun generate(level: Int, seedOffset: Int = 0): SudokuPuzzle {
-        val clampedLevel = level.coerceIn(1, 10)
+        val clampedLevel = level.coerceIn(1, 30)
+        val difficultyTier = ((clampedLevel - 1) / 3 + 1).coerceIn(1, 10)
         val rng = Random(clampedLevel * 104729 + seedOffset * 7919)
 
         // 1. Copy base grid into 9x9 matrix
@@ -80,7 +81,7 @@ object SudokuEngine {
         val solutionList = MutableList(81) { idx -> grid[idx / 9][idx % 9] }
 
         // Givens decrease smoothly from 46 (Level 1) down to 26 (Level 10)
-        val givensTarget = (46 - (clampedLevel - 1) * 2).coerceIn(26, 48)
+        val givensTarget = (46 - (difficultyTier - 1) * 2).coerceIn(26, 46)
         val board = solutionList.toMutableList()
 
         // Remove cells in symmetric pairs to keep clean visual balance

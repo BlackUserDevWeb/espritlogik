@@ -196,7 +196,7 @@ fun StatsAndProfileScreen(
                                     style = MaterialTheme.typography.titleMedium
                                 )
                                 Text(
-                                    text = "${formatSeconds(entry.timeSeconds)} · ${entry.stars}★ · QI ${entry.iqAfterPlay}",
+                                    text = "${formatSeconds(entry.timeSeconds)} · ${entry.stars}★ · Indice ${entry.iqAfterPlay}",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

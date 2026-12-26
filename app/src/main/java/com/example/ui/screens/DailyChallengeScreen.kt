@@ -46,8 +46,8 @@ fun DailyChallengeScreen(
     modifier: Modifier = Modifier
 ) {
     val slot1Game = daily?.slot1GameId?.let { GameType.fromId(it) } ?: GameType.SUDOKU
-    val slot2Game = daily?.slot2GameId?.let { GameType.fromId(it) } ?: GameType.MATH_RIDDLES
-    val slot3Game = daily?.slot3GameId?.let { GameType.fromId(it) } ?: GameType.HITORI
+    val slot2Game = daily?.slot2GameId?.let { GameType.fromId(it) } ?: GameType.RIDDLES
+    val slot3Game = daily?.slot3GameId?.let { GameType.fromId(it) } ?: GameType.MEMORY
 
     Box(
         modifier = modifier.fillMaxSize(),

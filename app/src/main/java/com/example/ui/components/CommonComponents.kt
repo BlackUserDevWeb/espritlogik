@@ -59,15 +59,15 @@ import com.example.ui.viewmodel.GameCompletionResult
 
 fun gameIcon(gameType: GameType): ImageVector = when (gameType) {
     GameType.SUDOKU -> Icons.Outlined.GridOn
-    GameType.TIC_TAC_TOE -> Icons.Outlined.Close
+    GameType.MORPION -> Icons.Outlined.Close
     GameType.MINESWEEPER -> Icons.Outlined.Flag
-    GameType.HITORI -> Icons.Outlined.Grid4x4
-    GameType.KAKURO -> Icons.Outlined.Tag
     GameType.CROSSWORD -> Icons.Outlined.EditNote
-    GameType.MATH_RIDDLES -> Icons.Outlined.Calculate
-    GameType.POPULAR_RIDDLES -> Icons.Outlined.Lightbulb
-    GameType.DILEMMA_DECISION -> Icons.Outlined.Balance
-    GameType.NONOGRAM -> Icons.Outlined.Extension
+    GameType.RIDDLES -> Icons.Outlined.Lightbulb
+    GameType.GAME_2048 -> Icons.Outlined.Calculate
+    GameType.MEMORY -> Icons.Outlined.Extension
+    GameType.WORD_SEARCH -> Icons.Outlined.Tag
+    GameType.MATCHSTICKS -> Icons.Outlined.Grid4x4
+    GameType.HANOI -> Icons.Outlined.Balance
 }
 
 @Composable
@@ -166,7 +166,7 @@ fun NoticeDialog(
                     }
                 }
                 NoticeSection(title = "Commandes", body = notice.controlsFr)
-                NoticeSection(title = "Score & QI", body = notice.scoringFr)
+                NoticeSection(title = "Score & progression", body = notice.scoringFr)
             }
         },
         confirmButton = {
@@ -256,7 +256,7 @@ fun GameResultDialog(
                     ) {
                         ResultStat(label = "Score", value = "+${result.score}")
                         ResultStat(label = "Temps", value = formatSeconds(result.timeSeconds))
-                        ResultStat(label = "QI estimé", value = "${result.newEstimatedIq}")
+                        ResultStat(label = "Indice de progression", value = "${result.newEstimatedIq}")
                     }
                 }
             }
@@ -336,7 +336,7 @@ fun IqBadgeChip(
                 modifier = Modifier.size(16.dp)
             )
             Text(
-                text = "QI ~$iq",
+                text = "Indice ~$iq",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 fontWeight = FontWeight.Bold
