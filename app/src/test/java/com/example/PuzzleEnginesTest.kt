@@ -117,8 +117,8 @@ class PuzzleEnginesTest {
 
         val progress = listOf(
             LevelProgressEntity("sudoku_1", GameType.SUDOKU.id, 1, true, 600, 3, 95, 1),
-            LevelProgressEntity("kakuro_1", GameType.KAKURO.id, 1, true, 550, 3, 80, 1),
-            LevelProgressEntity("dilemma_decision_1", GameType.DILEMMA_DECISION.id, 1, true, 520, 3, 60, 1),
+            LevelProgressEntity("kakuro_1", GameType.MEMORY.id, 1, true, 550, 3, 80, 1),
+            LevelProgressEntity("dilemma_decision_1", GameType.HANOI.id, 1, true, 520, 3, 60, 1),
             LevelProgressEntity("crossword_1", GameType.CROSSWORD.id, 1, true, 580, 3, 75, 1)
         )
         val history = progress.map {
