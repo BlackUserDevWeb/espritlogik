@@ -96,7 +96,7 @@ private enum class TopTab(
 ) {
     HOME("home", "Jeux", Icons.Filled.GridView, Icons.Outlined.GridView),
     DAILY("daily", "Défis", Icons.Filled.Bolt, Icons.Outlined.Bolt),
-    PROFILE("profile", "QI & Profil", Icons.Filled.Psychology, Icons.Outlined.Psychology)
+    PROFILE("profile", "Profil & stats", Icons.Filled.Psychology, Icons.Outlined.Psychology)
 }
 
 @Composable
