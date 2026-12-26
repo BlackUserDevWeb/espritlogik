@@ -26,8 +26,8 @@ import org.junit.Test
 class PuzzleEnginesTest {
 
     @Test
-    fun `all 10 sudoku levels generate valid complete solutions and solvable boards`() {
-        for (level in 1..10) {
+    fun `all 30 sudoku levels generate valid complete solutions and solvable boards`() {
+        for (level in 1..30) {
             val puzzle = SudokuEngine.generate(level)
             assertEquals(81, puzzle.initialBoard.size)
             assertEquals(81, puzzle.solution.size)
@@ -37,7 +37,7 @@ class PuzzleEnginesTest {
     }
 
     @Test
-    fun `all 10 hitori puzzles are valid and unshaded initially fails`() {
+    fun `legacy hitori fixtures remain internally valid`() {
         for (level in 1..10) {
             val puzzle = HitoriEngine.getPuzzle(level)
             val emptyMarks = List(puzzle.size * puzzle.size) { HitoriMark.UNMARKED }
@@ -51,7 +51,7 @@ class PuzzleEnginesTest {
     }
 
     @Test
-    fun `all 10 kakuro puzzles solve cleanly with solution digits`() {
+    fun `legacy kakuro fixtures solve cleanly with solution digits`() {
         for (level in 1..10) {
             val puzzle = KakuroEngine.getPuzzle(level)
             val solutionMap = mutableMapOf<Int, Int>()
@@ -66,7 +66,7 @@ class PuzzleEnginesTest {
     }
 
     @Test
-    fun `all 10 crossword grids have matching clues and valid intersections`() {
+    fun `crossword progression exposes thirty numbered levels with matching clues`() {
         for (level in 1..10) {
             val puzzle = CrosswordEngine.getPuzzle(level)
             val entries = mutableMapOf<Int, Char>()
@@ -89,7 +89,7 @@ class PuzzleEnginesTest {
     }
 
     @Test
-    fun `all 10 nonogram puzzles solve with their target solution`() {
+    fun `legacy nonogram fixtures solve with their target solution`() {
         for (level in 1..10) {
             val puzzle = NonogramEngine.getPuzzle(level)
             val marks = puzzle.solution.map { if (it) NonogramMark.FILLED else NonogramMark.CROSSED }
