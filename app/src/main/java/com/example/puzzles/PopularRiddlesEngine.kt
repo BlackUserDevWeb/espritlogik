@@ -1,5 +1,7 @@
 package com.example.puzzles
 
+import kotlin.math.absoluteValue
+
 object PopularRiddlesEngine {
 
     private val allLevels: List<List<QuizQuestion>> = listOf(
