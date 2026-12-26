@@ -24,7 +24,8 @@ object SudokuEngine {
     )
 
     fun generate(level: Int, seedOffset: Int = 0): SudokuPuzzle {
-        val clampedLevel = level.coerceIn(1, 30)\n        val difficultyTier = ((clampedLevel - 1) / 3 + 1).coerceIn(1, 10)
+        val clampedLevel = level.coerceIn(1, 30)
+        val difficultyTier = ((clampedLevel - 1) / 3 + 1).coerceIn(1, 10)
         val rng = Random(clampedLevel * 104729 + seedOffset * 7919)
 
         // 1. Copy base grid into 9x9 matrix
