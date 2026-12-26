@@ -130,32 +130,40 @@ object WordSearchEngine {
 
         words.forEach { word ->
             var placement: WordPlacement? = null
+
+            fun tryPlace(row: Int, col: Int, dr: Int, dc: Int): Boolean {
+                val endRow = row + (word.length - 1) * dr
+                val endCol = col + (word.length - 1) * dc
+                if (endRow !in 0 until size || endCol !in 0 until size) return false
+                val indices = word.indices.map { (row + it * dr) * size + col + it * dc }
+                if (!indices.indices.all { grid[indices[it]] == '\u0000' || grid[indices[it]] == word[it] }) return false
+                indices.forEachIndexed { i, index -> grid[index] = word[i] }
+                placement = WordPlacement(word, row * size + col, dr, dc)
+                return true
+            }
+
             repeat(120) {
                 if (placement == null) {
                     val (dr, dc) = directions[random.nextInt(directions.size)]
-                    val row = random.nextInt(size)
-                    val col = random.nextInt(size)
-                    val endRow = row + (word.length - 1) * dr
-                    val endCol = col + (word.length - 1) * dc
-                    if (endRow in 0 until size && endCol in 0 until size) {
-                        val indices = word.indices.map { (row + it * dr) * size + col + it * dc }
-                        if (indices.indices.all { grid[indices[it]] == '\u0000' || grid[indices[it]] == word[it] }) {
-                            indices.forEachIndexed { i, index -> grid[index] = word[i] }
-                            placement = WordPlacement(word, row * size + col, dr, dc)
+                    tryPlace(random.nextInt(size), random.nextInt(size), dr, dc)
+                }
+            }
+
+            // Exhaustive fallback: never overwrite letters belonging to an existing word.
+            if (placement == null) {
+                search@ for ((dr, dc) in directions) {
+                    for (row in 0 until size) {
+                        for (col in 0 until size) {
+                            if (tryPlace(row, col, dr, dc)) break@search
                         }
                     }
                 }
             }
-            if (placement == null) {
-                val row = placements.size % size
-                val start = row * size
-                word.forEachIndexed { i, ch -> grid[start + i] = ch }
-                placement = WordPlacement(word, start, 0, 1)
-            }
-            placements += placement!!
+            placement?.let { placements += it }
         }
         grid.indices.filter { grid[it] == '\u0000' }.forEach { grid[it] = ('A'.code + random.nextInt(26)).toChar() }
-        return WordSearchPuzzle(size, grid, words, placements)
+        val placedWords = placements.map { it.word }
+        return WordSearchPuzzle(size, grid, placedWords, placements)
     }
 
     fun isWordSelected(puzzle: WordSearchPuzzle, word: String, selectedIndices: List<Int>): Boolean {
