@@ -98,7 +98,12 @@ sealed interface ActiveBoardState {
         val showHint: Boolean = false
     ) : ActiveBoardState
 
-    data class Nonogram(\n        val puzzle: NonogramPuzzle,\n        val marks: List<NonogramMark>,\n        val crossMode: Boolean = false\n    ) : ActiveBoardState\n
+    data class Nonogram(
+        val puzzle: NonogramPuzzle,
+        val marks: List<NonogramMark>,
+        val crossMode: Boolean = false
+    ) : ActiveBoardState
+
     data class Game2048(
         val board: List<Int>,
         val target: Int,
