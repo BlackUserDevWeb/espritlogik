@@ -29,6 +29,7 @@ class PuzzleEnginesTest {
     fun `all 30 sudoku levels generate valid complete solutions and solvable boards`() {
         for (level in 1..30) {
             val puzzle = SudokuEngine.generate(level)
+            assertEquals(level, puzzle.level)
             assertEquals(81, puzzle.initialBoard.size)
             assertEquals(81, puzzle.solution.size)
             assertTrue("Level $level solution must be valid", SudokuEngine.isSolved(puzzle.solution))
@@ -108,6 +109,10 @@ class PuzzleEnginesTest {
             assertEquals(level, TicTacToeEngine.configForLevel(level).level)
             assertEquals(level, MinesweeperEngine.configForLevel(level).level)
         }
+        val extraMathIds = (11..30).flatMap { MathRiddlesEngine.getQuestionsForLevel(it).map { question -> question.id } }
+        val extraPopularIds = (11..30).flatMap { PopularRiddlesEngine.getQuestionsForLevel(it).map { question -> question.id } }
+        assertEquals(60, extraMathIds.distinct().size)
+        assertEquals(60, extraPopularIds.distinct().size)
     }
 
     @Test
