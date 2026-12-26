@@ -66,10 +66,11 @@ class ClassicPuzzleEnginesTest {
     }
 
     @Test
-    fun `matchstick catalog exposes a playable puzzle at every level`() {
-        for (level in 1..30) {
-            val puzzle = MatchstickPuzzleEngine.getPuzzle(level)
-            assertEquals(level, puzzle.level)
+    fun `matchstick catalog exposes thirty distinct playable puzzles`() {
+        val puzzles = (1..30).map { MatchstickPuzzleEngine.getPuzzle(it) }
+        assertEquals(30, puzzles.map { it.equation }.distinct().size)
+        puzzles.forEachIndexed { index, puzzle ->
+            assertEquals(index + 1, puzzle.level)
             assertNotNull(puzzle.equation)
             assertTrue(puzzle.movesRequired > 0)
         }
