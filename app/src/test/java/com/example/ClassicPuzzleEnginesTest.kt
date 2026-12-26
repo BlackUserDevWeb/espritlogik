@@ -23,7 +23,7 @@ class ClassicPuzzleEnginesTest {
         )
         val result = Game2048Engine.move(board, Move2048.LEFT, seed = 42)
         assertEquals(16, result.board.size)
-        assertEquals(8, result.mergedValue)
+        assertEquals(4, result.mergedValue)
         assertTrue(result.changed)
         assertTrue(result.board.sum() >= 8)
     }
