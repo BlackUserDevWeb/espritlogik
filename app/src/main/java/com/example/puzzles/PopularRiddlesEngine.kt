@@ -276,7 +276,40 @@ object PopularRiddlesEngine {
     )
 
     fun getQuestionsForLevel(level: Int, seedOffset: Int = 0): List<QuizQuestion> {
-        val idx = ((level - 1 + seedOffset) % allLevels.size).coerceIn(0, allLevels.lastIndex)
-        return allLevels[idx]
+        val safeLevel = level.coerceIn(1, 30)
+        if (safeLevel <= allLevels.size) {
+            val idx = ((safeLevel - 1 + seedOffset) % allLevels.size).coerceIn(0, allLevels.lastIndex)
+            return allLevels[idx]
+        }
+        val people = safeLevel + 2 + (seedOffset.absoluteValue % 3)
+        val handshakes = people * (people - 1) / 2
+        val ropeCuts = people - 1
+        val candlesLit = people - 2
+        return listOf(
+            QuizQuestion(
+                "p${safeLevel}_handshakes",
+                "Dans une salle, $people personnes se serrent chacune la main une seule fois. Combien de poignées de main sont échangées ?",
+                listOf("$handshakes", "${people * (people - 1)}", "${handshakes + people}", "${people * people}"),
+                0,
+                "Chaque personne serre la main à toutes les autres, mais chaque poignée ne se compte qu'une fois.",
+                "Le nombre de paires parmi $people personnes est n × (n − 1) ÷ 2, soit $handshakes."
+            ),
+            QuizQuestion(
+                "p${safeLevel}_rope",
+                "Une corde de $people mètres doit être découpée en morceaux d'un mètre. Combien de coupes faut-il au minimum ?",
+                listOf("$people", "$ropeCuts", "${people + 1}", "${2 * people}"),
+                1,
+                "Pour obtenir plusieurs morceaux, on ne coupe pas après le dernier morceau.",
+                "$people morceaux nécessitent $ropeCuts coupes."
+            ),
+            QuizQuestion(
+                "p${safeLevel}_candles",
+                "Vous avez $people bougies allumées. Vous en soufflez deux. Combien restent allumées ?",
+                listOf("$people", "$candlesLit", "2", "${people - 1}"),
+                1,
+                "Les deux bougies soufflées ne sont plus allumées.",
+                "$people − 2 = $candlesLit bougies restent allumées."
+            )
+        )
     }
 }
