@@ -83,7 +83,8 @@ class ClassicPuzzleEnginesTest {
             assertEquals(HanoiEngine.diskCountForLevel(level), state.diskCount)
             assertEquals((1 shl state.diskCount) - 1, HanoiEngine.minimumMoves(level))
             assertFalse(state.isSolved)
-            val afterSmallest = HanoiEngine.move(state, 0, 2)!!\n            assertEquals(null, HanoiEngine.move(afterSmallest, 0, 2))
+            val afterSmallest = HanoiEngine.move(state, 0, 2)!!
+            assertEquals(null, HanoiEngine.move(afterSmallest, 0, 2))
         }
         val start = HanoiEngine.initialState(1)
         val firstMove = HanoiEngine.move(start, 0, 2)
